@@ -272,23 +272,13 @@ textarea{resize:vertical;min-height:92px}
         </div>
       </div>
 
-      <!-- 保護者名 -->
-      <div class="card" id="c-parent">
-        <label class="label req">保護者さまのお名前</label>
-        <div class="grid2">
-          <div><input type="text" id="parentSei" placeholder="例）体操" autocomplete="family-name"><p class="sub">姓</p></div>
-          <div><input type="text" id="parentMei" placeholder="例）花子" autocomplete="given-name"><p class="sub">名</p></div>
-        </div>
-        <p class="err" id="e-parent">保護者さまのお名前を入力してください</p>
-      </div>
-
       <!-- 連絡先 -->
       <div class="card" id="c-contact">
         <div class="grid2">
           <div>
             <label class="label req" for="tel">ご連絡先（緊急連絡先）</label>
             <input type="tel" id="tel" placeholder="例）09012345678" inputmode="numeric" autocomplete="tel">
-            <p class="hint-under">ハイフンなしで入力してください</p>
+            <p class="hint-under">ハイフンありでも構いません</p>
           </div>
           <div>
             <label class="label req" for="email">メールアドレス</label>
@@ -358,7 +348,7 @@ textarea{resize:vertical;min-height:92px}
    エース体操クラブ南丘校 体験申込みフォーム
    バックエンド（GAS ウェブアプリ）の URL をここに設定してください
    ============================================================ */
-const GAS_URL = "https://script.google.com/macros/s/AKfycbwADWHx0K80C_VOLIO4BtMgK9vxPZIC0V4t5u0kD6Ss1mlMvqkd0WkAtVW0OHNnuIHF/exec";
+const GAS_URL = "https://script.google.com/macros/s/AKfycbwoTdLxjJ1lS4fosAkNKevTt8d2JNlzEdDQwyYueSkUZ-38pop7K01YPj8i-SuSIKGuYw/exec";
 
 const S = { config:null, classId:null, dates:[], month:null, submitting:false };
 const $ = id => document.getElementById(id);
@@ -540,22 +530,51 @@ function showErr(k, msg){
 }
 function clearErr(k){ $("e-"+k)?.classList.remove("show"); $("c-"+k)?.classList.remove("invalid"); }
 
-const isKana = s => /^[ァ-ヶー\u30FC\s]+$/.test(s);
+/* 全角英数記号 → 半角、全角スペース → 半角 */
+const toHalf = s => String(s)
+  .replace(/[！-～]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+  .replace(/\u3000/g, " ");
+/* ひらがな → カタカナ */
+const toKatakana = s => String(s).replace(/[\u3041-\u3096]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60));
+
 const val = id => $(id).value.trim();
+const telDigits = () => toHalf(val("tel")).replace(/\D/g, "");
+const isKana = s => /^[ァ-ヶーヴ\u30FC\s]+$/.test(s);
+
+/* 入力を自動で整える */
+["kanaSei","kanaMei"].forEach(id => $(id).addEventListener("blur", e => {
+  e.target.value = toKatakana(toHalf(e.target.value)).trim();
+}));
+$("tel").addEventListener("blur", e => { e.target.value = toHalf(e.target.value).trim(); });
+$("email").addEventListener("blur", e => { e.target.value = toHalf(e.target.value).trim(); });
+
+/* 入力し直したらエラー表示を消す */
+$("form").addEventListener("input", e => {
+  const card = e.target.closest(".card");
+  if(card && card.id.startsWith("c-")) clearErr(card.id.slice(2));
+});
 
 function validate(){
-  ["class","dates","child","kana","grade","parent","contact"].forEach(clearErr);
+  ["class","dates","child","kana","grade","contact"].forEach(clearErr);
   let first = null;
-  const bad = k => { showErr(k); if(!first) first = $("c-"+k); };
+  const bad = (k, msg) => { showErr(k, msg); if(!first) first = $("c-"+k); };
 
   if(!S.classId) bad("class");
   if(!S.dates.length) bad("dates");
   if(!val("childSei") || !val("childMei")) bad("child");
-  if(!val("kanaSei") || !val("kanaMei") || !isKana(val("kanaSei")) || !isKana(val("kanaMei"))) bad("kana");
+
+  const kSei = toKatakana(toHalf(val("kanaSei"))), kMei = toKatakana(toHalf(val("kanaMei")));
+  if(!kSei || !kMei) bad("kana", "ふりがなを入力してください");
+  else if(!isKana(kSei) || !isKana(kMei)) bad("kana", "ふりがなはカタカナで入力してください");
+
   if(!document.querySelector('input[name=grade]:checked')) bad("grade");
-  if(!val("parentSei") || !val("parentMei")) bad("parent");
-  const tel = val("tel").replace(/[-‐ー\s]/g,"");
-  if(!/^0\d{9,10}$/.test(tel) || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val("email"))) bad("contact");
+
+  const tel = telDigits();
+  const email = toHalf(val("email"));
+  if(!tel) bad("contact", "ご連絡先を入力してください");
+  else if(!/^0\d{8,10}$/.test(tel)) bad("contact", "ご連絡先の桁数をご確認ください（例：09012345678）");
+  else if(!email) bad("contact", "メールアドレスを入力してください");
+  else if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) bad("contact", "メールアドレスの形式をご確認ください");
 
   if(first) first.scrollIntoView({ behavior:"smooth", block:"center" });
   return !first;
@@ -574,12 +593,11 @@ $("form").addEventListener("submit", async e => {
     classId:S.classId, className:c.name,
     dates:S.dates,
     childName:`${val("childSei")} ${val("childMei")}`,
-    childKana:`${val("kanaSei")} ${val("kanaMei")}`,
+    childKana:`${toKatakana(toHalf(val("kanaSei")))} ${toKatakana(toHalf(val("kanaMei")))}`,
     grade:document.querySelector('input[name=grade]:checked').value,
     gender:document.querySelector('input[name=gender]:checked')?.value || "",
-    parentName:`${val("parentSei")} ${val("parentMei")}`,
-    tel:val("tel").replace(/[-‐ー\s]/g,""),
-    email:val("email"),
+    tel:telDigits(),
+    email:toHalf(val("email")),
     survey:document.querySelector('input[name=survey]:checked')?.value || "",
     school:val("school"),
     note:val("note")
@@ -651,7 +669,7 @@ $("clearBtn").onclick = () => {
   S.classId = null; S.dates = []; S.month = null;
   $("gradeList").innerHTML = "";
   renderCalendar();
-  ["class","dates","child","kana","grade","parent","contact"].forEach(clearErr);
+  ["class","dates","child","kana","grade","contact"].forEach(clearErr);
 };
 </script>
 </body>
