@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>エース体操クラブ南丘校 体験申込みフォーム</title>
+<meta name="format-detection" content="telephone=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#1a56db; --brand-dark:#123c9c; --brand-light:#4d8bff; --brand-pale:#e8f0ff;
+  --ink:#0f2540; --ink-sub:#5a6b83; --line:#dde7f5; --bg:#eef4fc; --card:#fff;
+  --req:#e02424; --ok:#0e9f6e; --warn:#c2410c;
+  --radius:14px; --shadow:0 1px 3px rgba(15,37,64,.06),0 8px 24px rgba(15,37,64,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Noto Sans JP",system-ui,-apple-system,"Hiragino Sans","Yu Gothic",sans-serif;
+  background:var(--bg); color:var(--ink); line-height:1.7;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 64px}
+
+/* ---------- hero ---------- */
+.hero{
+  background:var(--card);border-radius:var(--radius);overflow:hidden;
+  box-shadow:var(--shadow);border-top:6px solid var(--brand);position:relative;
+}
+.hero-inner{padding:22px 22px 24px;position:relative;z-index:2}
+.badge{
+  display:inline-block;background:var(--brand);color:#fff;font-weight:700;font-size:13px;
+  letter-spacing:.08em;padding:6px 14px;border-radius:8px;margin-bottom:12px;
+}
+.hero h1{font-size:clamp(22px,5.4vw,32px);font-weight:900;margin:0 0 10px;letter-spacing:-.01em}
+.hero p{margin:0;color:var(--ink-sub);font-size:14px;white-space:pre-line}
+.hero-art{position:absolute;right:-8px;top:0;bottom:0;width:46%;opacity:.9;pointer-events:none;z-index:1}
+@media(max-width:640px){ .hero-art{opacity:.16;width:70%} }
+
+/* ---------- info list ---------- */
+.info{margin-top:14px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px}
+.info dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0;font-size:14px}
+.info dt{font-weight:700;color:var(--brand-dark);white-space:nowrap}
+.info dd{margin:0;white-space:pre-line;color:var(--ink)}
+
+.reqnote{margin:14px 0 0;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:12px 20px;font-size:13px;color:var(--req);font-weight:700}
+
+/* ---------- card / field ---------- */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-top:14px}
+.card > .label{font-weight:700;font-size:15.5px;margin-bottom:4px;display:block}
+.req::after{content:" *";color:var(--req)}
+.hint{font-size:12.5px;color:var(--ink-sub);margin:2px 0 12px;white-space:pre-line}
+.hint-under{font-size:12px;color:var(--ink-sub);margin-top:6px}
+.sub{font-size:12px;color:var(--ink-sub);margin-top:4px}
+
+input[type=text],input[type=tel],input[type=email],select,textarea{
+  width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;
+  font:inherit;font-size:15px;color:var(--ink);background:#fff;transition:border-color .15s,box-shadow .15s;
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(26,86,219,.14)}
+input::placeholder,textarea::placeholder{color:#a8b6c9}
+textarea{resize:vertical;min-height:92px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){ .grid2{grid-template-columns:1fr} }
+
+/* ---------- choice ---------- */
+.choices{display:flex;flex-wrap:wrap;gap:10px}
+.choice{
+  position:relative;display:flex;align-items:center;gap:9px;padding:11px 15px;border:1px solid var(--line);
+  border-radius:10px;cursor:pointer;font-size:14.5px;background:#fff;transition:.15s;min-height:44px;
+}
+.choice:hover{border-color:var(--brand-light);background:#f7faff}
+.choice input{position:absolute;opacity:0;width:0;height:0}
+.dot{width:18px;height:18px;border:2px solid #c3d1e4;border-radius:50%;flex:none;position:relative;transition:.15s}
+.choice input:checked ~ .dot,
+.classcard input:checked ~ .dot{border-color:var(--brand)}
+.choice input:checked ~ .dot::after,
+.classcard input:checked ~ .dot::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--brand)}
+.choice:has(input:checked){border-color:var(--brand);background:var(--brand-pale)}
+.choice input:focus-visible ~ .dot,
+.classcard input:focus-visible ~ .dot{box-shadow:0 0 0 3px rgba(26,86,219,.25)}
+
+/* class cards */
+.classlist{display:grid;gap:10px}
+.classcard{
+  display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);
+  border-radius:12px;cursor:pointer;background:#fff;transition:.15s;
+}
+.classcard:hover{border-color:var(--brand-light);background:#f7faff}
+.classcard:has(input:checked){border-color:var(--brand);background:var(--brand-pale);box-shadow:0 0 0 1px var(--brand)}
+.classcard input{position:absolute;opacity:0;width:0;height:0}
+.classcard .body{flex:1;min-width:0}
+.classcard .name{font-weight:700;font-size:15.5px}
+.classcard .meta{font-size:12.5px;color:var(--ink-sub);margin-top:3px}
+.classcard .full{color:var(--req);font-weight:700;font-size:12.5px}
+
+/* ---------- calendar ---------- */
+.calbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.calbar .m{font-weight:900;font-size:17px}
+.navbtn{
+  width:38px;height:38px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;
+  font-size:16px;color:var(--brand-dark);display:grid;place-items:center;
+}
+.navbtn:disabled{opacity:.3;cursor:default}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.dow{text-align:center;font-size:11.5px;color:var(--ink-sub);font-weight:700;padding:4px 0}
+.dow.sun{color:#d3455b}.dow.sat{color:#2563eb}
+.day{
+  aspect-ratio:1/1;border:1px solid transparent;border-radius:10px;background:transparent;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  font:inherit;font-size:14px;color:#b9c5d6;cursor:default;padding:0;
+}
+.day.on{background:#fff;border-color:var(--line);color:var(--ink);cursor:pointer;font-weight:700}
+.day.on:hover{border-color:var(--brand-light);background:#f7faff}
+.day.sel{background:var(--brand);border-color:var(--brand);color:#fff}
+.day.sel .rem{color:#dbeafe}
+.day.full{background:#f6f8fb;border-color:var(--line);color:#c4cedd;cursor:default}
+.day .rem{font-size:9.5px;font-weight:500;color:var(--ink-sub);line-height:1}
+.day.full .rem{color:#b9c5d6}
+.selected-list{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  display:inline-flex;align-items:center;gap:8px;background:var(--brand-pale);color:var(--brand-dark);
+  border:1px solid #c7dbff;border-radius:999px;padding:7px 8px 7px 14px;font-size:13.5px;font-weight:700;
+}
+.chip button{border:none;background:#fff;color:var(--brand-dark);width:22px;height:22px;border-radius:50%;
+  cursor:pointer;font-size:14px;line-height:1;display:grid;place-items:center}
+.cal-empty{padding:22px;text-align:center;color:var(--ink-sub);font-size:14px;background:#f7faff;border-radius:10px}
+
+/* ---------- submit ---------- */
+.actions{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:22px;flex-wrap:wrap}
+.btn{
+  background:var(--brand);color:#fff;border:none;border-radius:10px;padding:15px 44px;font:inherit;
+  font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 4px 14px rgba(26,86,219,.28);transition:.15s;
+}
+.btn:hover{background:var(--brand-dark)}
+.btn:disabled{opacity:.55;cursor:default;box-shadow:none}
+.linkbtn{background:none;border:none;color:var(--brand);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline}
+.err{color:var(--req);font-size:13px;font-weight:700;margin-top:8px;display:none}
+.err.show{display:block}
+.card.invalid{box-shadow:0 0 0 2px var(--req),var(--shadow)}
+.foot{margin-top:22px;text-align:center;font-size:12px;color:var(--ink-sub)}
+.foot a{color:var(--brand)}
+
+/* ---------- states ---------- */
+.state{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:44px 24px;text-align:center;margin-top:14px}
+.state h2{margin:0 0 10px;font-size:20px}
+.state p{margin:0 auto;max-width:460px;color:var(--ink-sub);font-size:14.5px;white-space:pre-line}
+.spinner{width:34px;height:34px;border:3px solid var(--brand-pale);border-top-color:var(--brand);border-radius:50%;
+  margin:0 auto 16px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spinner{animation-duration:2.4s}}
+.linebtn{
+  display:inline-flex;align-items:center;gap:10px;background:#06c755;color:#fff;text-decoration:none;
+  font-weight:700;padding:16px 30px;border-radius:12px;box-shadow:0 4px 14px rgba(6,199,85,.3);font-size:16px
+}
+.linebox{margin:26px auto 0;max-width:480px;background:#f2fbf5;border:1px solid #bfe9cd;border-radius:14px;padding:20px 20px 16px}
+.linenote{margin:0 0 14px;font-size:14px;color:#0f2540;white-space:pre-line;font-weight:500}
+.msgbox{
+  background:#fff;border:1px dashed #9dd9b3;border-radius:10px;padding:12px 14px;font-size:14px;
+  color:var(--ink);white-space:pre-wrap;text-align:left;margin-bottom:16px;font-weight:700
+}
+.linehelp{margin:6px 0 0;font-size:11.5px;color:var(--ink-sub);line-height:1.6}
+.linebox p:has(#copyBtn){margin:12px 0 0}
+.recap{margin:22px auto 0;max-width:460px;text-align:left;background:#f7faff;border:1px solid var(--line);
+  border-radius:12px;padding:16px 18px;font-size:14px}
+.recap div{display:flex;gap:10px;padding:4px 0}
+.recap span:first-child{color:var(--ink-sub);width:6.5em;flex:none;font-size:13px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== 読み込み中 ===== -->
+  <div id="loading" class="state">
+    <div class="spinner"></div>
+    <p>フォームを準備しています…</p>
+  </div>
+
+  <!-- ===== 読み込みエラー ===== -->
+  <div id="loadError" class="state hidden">
+    <h2>フォームを読み込めませんでした</h2>
+    <p>通信状態を確認して、ページを再読み込みしてください。<br>解決しない場合は教室までお問い合わせください。</p>
+    <p style="margin-top:16px"><button class="linkbtn" onclick="location.reload()">再読み込みする</button></p>
+  </div>
+
+  <!-- ===== 受付期間外 ===== -->
+  <div id="closedState" class="state hidden">
+    <h2 id="closedTitle">受付期間外です</h2>
+    <p id="closedMsg"></p>
+  </div>
+
+  <!-- ===== 本体 ===== -->
+  <main id="formArea" class="hidden">
+    <header class="hero">
+      <svg class="hero-art" viewBox="0 0 300 200" fill="none" aria-hidden="true">
+        <circle cx="250" cy="42" r="46" fill="#e8f0ff"/>
+        <circle cx="186" cy="150" r="34" fill="#f0f5ff"/>
+        <g fill="#1a56db">
+          <path d="M226 24c5 0 9 4 9 9s-4 9-9 9-9-4-9-9 4-9 9-9zm-31 33c-3-3-2-8 2-9l24-8c3-1 6 0 8 2l14 17c2 3 6 4 9 2l16-9c4-2 8-1 10 3s1 8-3 10l-20 12c-6 4-14 3-19-3l-8-9-9 25 17 20c2 3 3 6 2 9l-8 26c-1 4-6 7-10 5s-6-6-5-10l7-22-20-24c-3-3-3-7-2-10l8-22-11 4-12 14c-3 3-8 3-11 0s-3-8 0-11l14-17c1-1 2-2 4-2z"/>
+          <path d="M96 96c4-4 11-4 15 0l30 30c4 4 4 11 0 15s-11 4-15 0l-30-30c-4-4-4-11 0-15zm-8 62c0-6 5-11 11-11h58c6 0 11 5 11 11s-5 11-11 11H99c-6 0-11-5-11-11z" opacity=".55"/>
+        </g>
+        <rect x="86" y="176" width="130" height="10" rx="5" fill="#4d8bff" opacity=".5"/>
+      </svg>
+      <div class="hero-inner">
+        <span class="badge" id="hBadge">新規開校</span>
+        <h1 id="hTitle">体操教室 体験申込みフォーム</h1>
+        <p id="hLead"></p>
+      </div>
+    </header>
+
+    <section class="info" id="infoBox"><dl id="infoList"></dl></section>
+
+    <p class="reqnote">* は必須項目です</p>
+
+    <form id="form" novalidate>
+
+      <!-- 希望クラス -->
+      <div class="card" id="c-class">
+        <label class="label req">希望のクラス</label>
+        <p class="hint" id="classHint">お子さまの学年に合ったクラスをお選びください。</p>
+        <div class="classlist" id="classList"></div>
+        <p class="err" id="e-class">クラスを選択してください</p>
+      </div>
+
+      <!-- 体験希望日 -->
+      <div class="card" id="c-dates">
+        <label class="label req">体験希望日</label>
+        <p class="hint" id="datesHint">カレンダーから希望日を選択してください。</p>
+        <div id="calArea"></div>
+        <div class="selected-list" id="selList"></div>
+        <p class="err" id="e-dates">体験希望日を選択してください</p>
+      </div>
+
+      <!-- お子さまのお名前 -->
+      <div class="card" id="c-child">
+        <label class="label req">お子さまのお名前</label>
+        <div class="grid2">
+          <div><input type="text" id="childSei" placeholder="例）体操" autocomplete="off"><p class="sub">姓</p></div>
+          <div><input type="text" id="childMei" placeholder="例）太郎" autocomplete="off"><p class="sub">名</p></div>
+        </div>
+        <p class="err" id="e-child">お子さまのお名前を入力してください</p>
+      </div>
+
+      <!-- ふりがな -->
+      <div class="card" id="c-kana">
+        <label class="label req">お子さまのお名前（カタカナ）</label>
+        <div class="grid2">
+          <div><input type="text" id="kanaSei" placeholder="例）タイソウ" autocomplete="off"><p class="sub">セイ</p></div>
+          <div><input type="text" id="kanaMei" placeholder="例）タロウ" autocomplete="off"><p class="sub">メイ</p></div>
+        </div>
+        <p class="err" id="e-kana">カタカナで入力してください</p>
+      </div>
+
+      <!-- 学年 -->
+      <div class="card" id="c-grade">
+        <label class="label req">お子さまの学年</label>
+        <p class="hint">現在の学年を選択してください。</p>
+        <div class="choices" id="gradeList"></div>
+        <p class="err" id="e-grade">学年を選択してください</p>
+      </div>
+
+      <!-- 性別 -->
+      <div class="card" id="c-gender">
+        <label class="label">性別（任意）</label>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="gender" value="男"><span class="dot"></span>男</label>
+          <label class="choice"><input type="radio" name="gender" value="女"><span class="dot"></span>女</label>
+        </div>
+      </div>
+
+      <!-- 保護者名 -->
+      <div class="card" id="c-parent">
+        <label class="label req">保護者さまのお名前</label>
+        <div class="grid2">
+          <div><input type="text" id="parentSei" placeholder="例）体操" autocomplete="family-name"><p class="sub">姓</p></div>
+          <div><input type="text" id="parentMei" placeholder="例）花子" autocomplete="given-name"><p class="sub">名</p></div>
+        </div>
+        <p class="err" id="e-parent">保護者さまのお名前を入力してください</p>
+      </div>
+
+      <!-- 連絡先 -->
+      <div class="card" id="c-contact">
+        <div class="grid2">
+          <div>
+            <label class="label req" for="tel">ご連絡先（緊急連絡先）</label>
+            <input type="tel" id="tel" placeholder="例）09012345678" inputmode="numeric" autocomplete="tel">
+            <p class="hint-under">ハイフンなしで入力してください</p>
+          </div>
+          <div>
+            <label class="label req" for="email">メールアドレス</label>
+            <input type="email" id="email" placeholder="例）example@email.com" autocomplete="email" inputmode="email">
+            <p class="hint-under">ご連絡が取れるアドレスをご入力ください</p>
+          </div>
+        </div>
+        <p class="err" id="e-contact">ご連絡先とメールアドレスを正しく入力してください</p>
+      </div>
+
+      <!-- 事前アンケート -->
+      <div class="card" id="c-survey">
+        <label class="label">事前アンケート（任意）</label>
+        <p class="hint">当てはまるものをお選びください。</p>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="survey" value="既に入会を希望している"><span class="dot"></span>既に入会を希望している</label>
+          <label class="choice"><input type="radio" name="survey" value="体験会・見学後に入会を検討する"><span class="dot"></span>体験後に入会を検討する</label>
+          <label class="choice"><input type="radio" name="survey" value="体験会のみ参加する"><span class="dot"></span>体験のみ参加する</label>
+        </div>
+      </div>
+
+      <!-- 就学先 -->
+      <div class="card" id="c-school">
+        <label class="label" for="school">就学先（任意）</label>
+        <p class="hint">通っている幼稚園・保育園・小学校を教えてください。</p>
+        <input type="text" id="school" placeholder="例）南丘幼稚園">
+      </div>
+
+      <!-- 備考 -->
+      <div class="card" id="c-note">
+        <label class="label" for="note">備考（任意）</label>
+        <textarea id="note" placeholder="ご質問・ご要望などがありましたらご記入ください"></textarea>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn" id="submitBtn">送信する</button>
+        <button type="button" class="linkbtn" id="clearBtn">入力内容をクリア</button>
+      </div>
+      <p class="err" id="e-global" style="text-align:center"></p>
+    </form>
+
+    <p class="foot" id="footNote"></p>
+  </main>
+
+  <!-- ===== 送信完了 ===== -->
+  <div id="doneState" class="state hidden">
+    <h2 id="doneTitle">お申込みを受け付けました</h2>
+    <p id="doneMsg"></p>
+    <div class="recap" id="recap"></div>
+
+    <div id="lineBox" class="linebox hidden">
+      <p class="linenote" id="lineNote"></p>
+      <div class="msgbox" id="lineMsg"></div>
+      <a id="lineLink" class="linebtn" target="_blank" rel="noopener">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.5 2 2 5.7 2 10.2c0 4 3.6 7.4 8.4 8 .3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.6 1.1-.5 6-3.5 8.2-6 1.5-1.6 2.2-3.3 2.2-5C22.5 5.7 17.5 2 12 2z"/></svg>
+        <span id="lineBtnLabel">公式LINEにこの内容を送信する</span>
+      </a>
+      <p><button type="button" class="linkbtn" id="copyBtn">メッセージをコピーする</button></p>
+      <p class="linehelp">LINEが開かない場合は、上のメッセージをコピーして公式アカウントのトークに貼り付けてください。</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================
+   エース体操クラブ南丘校 体験申込みフォーム
+   バックエンド（GAS ウェブアプリ）の URL をここに設定してください
+   ============================================================ */
+const GAS_URL = "https://script.google.com/macros/s/XXXXXXXXXXXXXXXXXXXX/exec";
+
+const S = { config:null, classId:null, dates:[], month:null, submitting:false };
+const $ = id => document.getElementById(id);
+const DOW = ["日","月","火","水","木","金","土"];
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const parseYmd = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); };
+const fmtDate = s => { const d=parseYmd(s); return `${d.getMonth()+1}/${d.getDate()}(${DOW[d.getDay()]})`; };
+const esc = s => String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- 起動 ---------- */
+init();
+async function init(){
+  try{
+    const res = await fetch(`${GAS_URL}?action=config&t=${Date.now()}`);
+    const json = await res.json();
+    if(!json.ok) throw new Error(json.error || "config error");
+    S.config = json;
+    render();
+  }catch(err){
+    console.error(err);
+    $("loading").classList.add("hidden");
+    $("loadError").classList.remove("hidden");
+  }
+}
+
+/* ---------- 描画 ---------- */
+function render(){
+  const t = S.config.text || {};
+  $("loading").classList.add("hidden");
+
+  if(S.config.acceptance && S.config.acceptance.open === false){
+    $("closedState").classList.remove("hidden");
+    $("closedTitle").textContent = S.config.acceptance.title || "受付期間外です";
+    $("closedMsg").textContent = S.config.acceptance.message || "";
+    return;
+  }
+
+  document.title = t.pageTitle || document.title;
+  $("hBadge").textContent = t.badge || "新規開校";
+  $("hBadge").style.display = t.badge ? "" : "none";
+  $("hTitle").textContent = t.title || "体操教室 体験申込みフォーム";
+  $("hLead").textContent  = t.lead || "";
+  if(t.classHint) $("classHint").textContent = t.classHint;
+  if(t.datesHint) $("datesHint").textContent = t.datesHint;
+  $("footNote").innerHTML = t.footNote
+    ? esc(t.footNote).replace(/\n/g,"<br>") + (t.privacyUrl ? ` <a href="${esc(t.privacyUrl)}" target="_blank" rel="noopener">プライバシーポリシー</a>` : "")
+    : (t.privacyUrl ? `<a href="${esc(t.privacyUrl)}" target="_blank" rel="noopener">プライバシーポリシー</a>` : "");
+
+  // 案内欄
+  const info = S.config.info || [];
+  $("infoList").innerHTML = info.map(r => `<dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd>`).join("");
+  $("infoBox").classList.toggle("hidden", info.length === 0);
+
+  renderClasses();
+  renderCalendar();
+  $("formArea").classList.remove("hidden");
+}
+
+function renderClasses(){
+  $("classList").innerHTML = S.config.classes.map(c => {
+    const closed = c.available === false;
+    const times = (c.schedule || []).join(" / ");
+    return `<label class="classcard">
+      <input type="radio" name="cls" value="${esc(c.id)}" ${closed?"disabled":""}>
+      <span class="dot" style="margin-top:4px"></span>
+      <span class="body">
+        <span class="name">${esc(c.name)}</span>
+        <span class="meta">対象：${esc(c.target || "-")}</span>
+        ${times ? `<span class="meta">${esc(times)}</span>` : ""}
+        ${closed ? `<span class="full">満席・受付を終了しました</span>` : ""}
+      </span>
+    </label>`;
+  }).join("");
+
+  $("classList").addEventListener("change", e => {
+    if(e.target.name !== "cls") return;
+    S.classId = e.target.value;
+    S.dates = [];
+    S.month = null;
+    renderGrades();
+    renderCalendar();
+    clearErr("class");
+  });
+}
+
+function currentClass(){ return S.config.classes.find(c => c.id === S.classId) || null; }
+
+function renderGrades(){
+  const c = currentClass();
+  const grades = (c && c.grades && c.grades.length) ? c.grades : (S.config.grades || []);
+  $("gradeList").innerHTML = grades.map(g =>
+    `<label class="choice"><input type="radio" name="grade" value="${esc(g)}"><span class="dot"></span>${esc(g)}</label>`
+  ).join("");
+}
+$("gradeList").addEventListener("change", () => clearErr("grade"));
+
+/* ---------- カレンダー ---------- */
+function renderCalendar(){
+  const area = $("calArea");
+  const c = currentClass();
+  if(!c){
+    area.innerHTML = `<div class="cal-empty">まず希望のクラスを選択してください</div>`;
+    $("selList").innerHTML = "";
+    return;
+  }
+  const slots = c.slots || [];
+  if(!slots.length){
+    area.innerHTML = `<div class="cal-empty">現在、選択できる体験日がありません</div>`;
+    $("selList").innerHTML = "";
+    return;
+  }
+  const map = new Map(slots.map(s => [s.date, s]));
+  const first = parseYmd(slots[0].date), last = parseYmd(slots[slots.length-1].date);
+  const minM = first.getFullYear()*12 + first.getMonth();
+  const maxM = last.getFullYear()*12 + last.getMonth();
+  if(S.month === null || S.month < minM || S.month > maxM) S.month = minM;
+
+  const y = Math.floor(S.month/12), m = S.month%12;
+  const head = new Date(y, m, 1);
+  const cells = [];
+  for(let i=0;i<head.getDay();i++) cells.push(null);
+  const dim = new Date(y, m+1, 0).getDate();
+  for(let d=1; d<=dim; d++) cells.push(new Date(y, m, d));
+
+  const max = S.config.maxDates || 3;
+  area.innerHTML = `
+    <div class="calbar">
+      <button type="button" class="navbtn" id="prevM" ${S.month<=minM?"disabled":""} aria-label="前の月">‹</button>
+      <span class="m">${y}年 ${m+1}月</span>
+      <button type="button" class="navbtn" id="nextM" ${S.month>=maxM?"disabled":""} aria-label="次の月">›</button>
+    </div>
+    <div class="cal">
+      ${DOW.map((d,i)=>`<div class="dow ${i===0?"sun":i===6?"sat":""}">${d}</div>`).join("")}
+      ${cells.map(d => {
+        if(!d) return `<div class="day"></div>`;
+        const key = ymd(d), slot = map.get(key);
+        if(!slot) return `<div class="day">${d.getDate()}</div>`;
+        const sel = S.dates.includes(key);
+        const full = slot.remaining <= 0;
+        const cls = full && !sel ? "day full" : sel ? "day on sel" : "day on";
+        const rem = full ? "満席" : `残${slot.remaining}`;
+        return `<button type="button" class="${cls}" data-d="${key}" ${full && !sel?"disabled":""}>
+          ${d.getDate()}<span class="rem">${rem}</span></button>`;
+      }).join("")}
+    </div>
+    <p class="hint-under">最大${max}回まで選択できます（${S.dates.length}/${max} 選択中）</p>`;
+
+  $("prevM").onclick = () => { S.month--; renderCalendar(); };
+  $("nextM").onclick = () => { S.month++; renderCalendar(); };
+  area.querySelectorAll(".day.on").forEach(b => b.onclick = () => toggleDate(b.dataset.d));
+  renderSelected();
+}
+
+function toggleDate(key){
+  const max = S.config.maxDates || 3;
+  const i = S.dates.indexOf(key);
+  if(i >= 0) S.dates.splice(i,1);
+  else if(S.dates.length < max) S.dates.push(key);
+  else { showErr("dates", `体験日は最大${max}回までです`); return; }
+  S.dates.sort();
+  clearErr("dates");
+  renderCalendar();
+}
+
+function renderSelected(){
+  const c = currentClass();
+  const map = new Map((c?.slots || []).map(s => [s.date, s]));
+  $("selList").innerHTML = S.dates.map(d => {
+    const time = map.get(d)?.time ? ` ${map.get(d).time}` : "";
+    return `<span class="chip">${fmtDate(d)}${esc(time)}<button type="button" data-d="${d}" aria-label="削除">×</button></span>`;
+  }).join("");
+  $("selList").querySelectorAll("button").forEach(b => b.onclick = () => toggleDate(b.dataset.d));
+}
+
+/* ---------- バリデーション ---------- */
+function showErr(k, msg){
+  const e = $("e-"+k); if(e){ if(msg) e.textContent = msg; e.classList.add("show"); }
+  $("c-"+k)?.classList.add("invalid");
+}
+function clearErr(k){ $("e-"+k)?.classList.remove("show"); $("c-"+k)?.classList.remove("invalid"); }
+
+const isKana = s => /^[ァ-ヶー\u30FC\s]+$/.test(s);
+const val = id => $(id).value.trim();
+
+function validate(){
+  ["class","dates","child","kana","grade","parent","contact"].forEach(clearErr);
+  let first = null;
+  const bad = k => { showErr(k); if(!first) first = $("c-"+k); };
+
+  if(!S.classId) bad("class");
+  if(!S.dates.length) bad("dates");
+  if(!val("childSei") || !val("childMei")) bad("child");
+  if(!val("kanaSei") || !val("kanaMei") || !isKana(val("kanaSei")) || !isKana(val("kanaMei"))) bad("kana");
+  if(!document.querySelector('input[name=grade]:checked')) bad("grade");
+  if(!val("parentSei") || !val("parentMei")) bad("parent");
+  const tel = val("tel").replace(/[-‐ー\s]/g,"");
+  if(!/^0\d{9,10}$/.test(tel) || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val("email"))) bad("contact");
+
+  if(first) first.scrollIntoView({ behavior:"smooth", block:"center" });
+  return !first;
+}
+
+/* ---------- 送信 ---------- */
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(S.submitting) return;
+  $("e-global").classList.remove("show");
+  if(!validate()) return;
+
+  const c = currentClass();
+  const payload = {
+    action:"submit",
+    classId:S.classId, className:c.name,
+    dates:S.dates,
+    childName:`${val("childSei")} ${val("childMei")}`,
+    childKana:`${val("kanaSei")} ${val("kanaMei")}`,
+    grade:document.querySelector('input[name=grade]:checked').value,
+    gender:document.querySelector('input[name=gender]:checked')?.value || "",
+    parentName:`${val("parentSei")} ${val("parentMei")}`,
+    tel:val("tel").replace(/[-‐ー\s]/g,""),
+    email:val("email"),
+    survey:document.querySelector('input[name=survey]:checked')?.value || "",
+    school:val("school"),
+    note:val("note")
+  };
+
+  S.submitting = true;
+  $("submitBtn").disabled = true;
+  $("submitBtn").textContent = "送信中…";
+
+  try{
+    const res = await fetch(GAS_URL, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body:JSON.stringify(payload)
+    });
+    const json = await res.json();
+    if(!json.ok) throw new Error(json.error || "送信に失敗しました");
+    showDone(json, payload, c);
+  }catch(err){
+    console.error(err);
+    S.submitting = false;
+    $("submitBtn").disabled = false;
+    $("submitBtn").textContent = "送信する";
+    const e2 = $("e-global");
+    e2.textContent = String(err.message || "").includes("満席")
+      ? err.message
+      : "送信できませんでした。通信状態を確認してもう一度お試しください。";
+    e2.classList.add("show");
+    if(String(err.message||"").includes("満席")) init();
+  }
+});
+
+function showDone(json, p, c){
+  const t = S.config.text || {};
+  $("formArea").classList.add("hidden");
+  $("doneState").classList.remove("hidden");
+  $("doneTitle").textContent = t.doneTitle || "お申込みを受け付けました";
+  $("doneMsg").textContent = t.doneMessage || "下のボタンから公式LINEへメッセージを送信いただくと、お申込みが完了します。";
+  $("recap").innerHTML = [
+    ["受付番号", json.receiptNo || "-"],
+    ["お子さま", p.childName],
+    ["クラス", c.name],
+    ["体験希望日", p.dates.map(fmtDate).join("、")]
+  ].map(([k,v]) => `<div><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("");
+  if(json.lineSendUrl){
+    $("lineBox").classList.remove("hidden");
+    $("lineLink").href = json.lineSendUrl;
+    $("lineMsg").textContent = json.lineMessage || "";
+    $("lineBtnLabel").textContent = t.lineButton || "公式LINEにこの内容を送信する";
+    $("lineNote").textContent = t.lineNote ||
+      "ボタンを押すとLINEが開き、メッセージが入力された状態になります。\nそのまま送信ボタンを押してください。\n※この送信をもってお申込み完了となります。";
+    $("copyBtn").onclick = async () => {
+      try{
+        await navigator.clipboard.writeText(json.lineMessage || "");
+        $("copyBtn").textContent = "コピーしました";
+        setTimeout(() => { $("copyBtn").textContent = "メッセージをコピーする"; }, 2000);
+      }catch(_){
+        const r = document.createRange(); r.selectNodeContents($("lineMsg"));
+        const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      }
+    };
+  }
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+
+$("clearBtn").onclick = () => {
+  if(!confirm("入力内容をすべて消去します。よろしいですか？")) return;
+  $("form").reset();
+  S.classId = null; S.dates = []; S.month = null;
+  $("gradeList").innerHTML = "";
+  renderCalendar();
+  ["class","dates","child","kana","grade","parent","contact"].forEach(clearErr);
+};
+</script>
+</body>
+</html>
