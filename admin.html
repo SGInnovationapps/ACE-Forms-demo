@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>体験申込みフォーム 管理画面</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#1a56db;--brand-dark:#123c9c;--brand-light:#4d8bff;--brand-pale:#e8f0ff;
+  --ink:#0f2540;--ink-sub:#5a6b83;--line:#dde7f5;--bg:#eef4fc;--card:#fff;
+  --req:#e02424;--ok:#0e9f6e;--warn:#c2410c;--radius:12px;
+  --shadow:0 1px 3px rgba(15,37,64,.06),0 6px 20px rgba(15,37,64,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Noto Sans JP",system-ui,-apple-system,"Hiragino Sans","Yu Gothic",sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.7;-webkit-text-size-adjust:100%}
+input,select,textarea,button{font:inherit}
+.hidden{display:none!important}
+
+/* header */
+header{background:#0f2540;color:#fff;position:sticky;top:0;z-index:30}
+.hbar{max-width:1080px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:14px}
+.hbar h1{font-size:16px;margin:0;font-weight:700;flex:1;letter-spacing:.01em}
+.hbar .sub{font-size:12px;color:#9fb4d4;font-weight:400}
+.savebtn{background:var(--brand);color:#fff;border:none;border-radius:9px;padding:10px 22px;font-weight:700;cursor:pointer}
+.savebtn:disabled{opacity:.45;cursor:default}
+.savebtn.dirty{background:#f59e0b}
+.ghost{background:none;border:1px solid #35507a;color:#cfe0f7;border-radius:9px;padding:9px 14px;cursor:pointer;font-size:13px}
+
+/* tabs */
+nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:57px;z-index:29;overflow-x:auto}
+.tabs{max-width:1080px;margin:0 auto;padding:0 16px;display:flex;gap:4px}
+.tab{background:none;border:none;padding:14px 16px;cursor:pointer;font-size:14px;font-weight:700;color:var(--ink-sub);
+  border-bottom:3px solid transparent;white-space:nowrap}
+.tab.on{color:var(--brand);border-bottom-color:var(--brand)}
+
+main{max-width:1080px;margin:0 auto;padding:20px 16px 90px}
+.panel{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
+.panel h2{font-size:15px;margin:0 0 4px;font-weight:700}
+.panel .desc{font-size:12.5px;color:var(--ink-sub);margin:0 0 16px}
+
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13.5px;font-weight:700;margin-bottom:4px}
+.field .note{font-size:11.5px;color:var(--ink-sub);margin:0 0 6px}
+.field input[type=text],.field textarea,.field select{width:100%;padding:9px 12px;border:1px solid var(--line);
+  border-radius:8px;font-size:14px;background:#fff;color:var(--ink)}
+.field textarea{min-height:74px;resize:vertical;line-height:1.6}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(26,86,219,.13)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+@media(max-width:720px){.cols{grid-template-columns:1fr}}
+
+/* table editor */
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:middle;white-space:nowrap}
+th{background:var(--brand-pale);color:var(--brand-dark);font-weight:700;font-size:12px;position:sticky;top:0}
+tbody tr:hover{background:#f8fbff}
+td input[type=text],td input[type=date],td input[type=time],td input[type=number]{width:100%;min-width:88px;padding:6px 8px;
+  border:1px solid var(--line);border-radius:6px;font-size:13px}
+td.wide input{min-width:170px}
+.rowdel{background:none;border:none;color:#c94a4a;cursor:pointer;font-size:16px;padding:2px 6px;border-radius:6px}
+.rowdel:hover{background:#fdeaea}
+.addrow{margin-top:12px;background:var(--brand-pale);color:var(--brand-dark);border:1px dashed var(--brand-light);
+  border-radius:8px;padding:9px 18px;font-weight:700;cursor:pointer;font-size:13.5px}
+.dowbox{display:flex;gap:2px}
+.dowbox label{display:grid;place-items:center;width:27px;height:29px;border:1px solid var(--line);border-radius:6px;
+  cursor:pointer;font-size:12px;font-weight:700;color:var(--ink-sub);background:#fff}
+.dowbox input{display:none}
+.dowbox label:has(input:checked){background:var(--brand);border-color:var(--brand);color:#fff}
+.chk{width:17px;height:17px;accent-color:var(--brand)}
+
+/* misc */
+.hint{background:#f7faff;border-left:3px solid var(--brand-light);padding:10px 14px;border-radius:0 8px 8px 0;
+  font-size:12.5px;color:var(--ink-sub);margin:14px 0 0;white-space:pre-line}
+.preview{background:#f2fbf5;border:1px solid #bfe9cd;border-radius:10px;padding:14px 16px;margin-top:12px}
+.preview .cap{font-size:11.5px;color:#0e7a45;font-weight:700;margin-bottom:6px}
+.preview .body{background:#fff;border:1px dashed #9dd9b3;border-radius:8px;padding:10px 12px;font-size:13.5px;
+  white-space:pre-wrap;font-weight:700}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tags button{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:11.5px;
+  cursor:pointer;color:var(--brand-dark)}
+.tags button:hover{border-color:var(--brand);background:var(--brand-pale)}
+.urlrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.urlrow input{flex:1;min-width:240px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;
+  font-family:ui-monospace,monospace;background:#f8fbff}
+.btn{background:var(--brand);color:#fff;border:none;border-radius:8px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:13.5px}
+.btn.sec{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+.stat{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.stat div{background:#f7faff;border:1px solid var(--line);border-radius:10px;padding:12px 18px;min-width:120px}
+.stat b{display:block;font-size:22px;font-weight:900;color:var(--brand-dark);line-height:1.3}
+.stat span{font-size:11.5px;color:var(--ink-sub)}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700}
+.pill.受付{background:#e0f2fe;color:#075985}
+.pill.完了{background:#dcfce7;color:#166534}
+.pill.キャンセル{background:#fee2e2;color:#991b1b}
+
+/* login / toast */
+.login{max-width:380px;margin:12vh auto;background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:32px 28px;text-align:center}
+.login h1{font-size:18px;margin:0 0 6px}
+.login p{font-size:13px;color:var(--ink-sub);margin:0 0 20px}
+.login input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:9px;font-size:15px;margin-bottom:12px}
+.login button{width:100%;padding:13px;background:var(--brand);color:#fff;border:none;border-radius:9px;font-weight:700;cursor:pointer}
+.msg{color:var(--req);font-size:13px;font-weight:700;margin-top:10px;min-height:20px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#0f2540;color:#fff;
+  padding:12px 26px;border-radius:999px;font-size:13.5px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:60}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.err{background:#9b1c1c}
+.loading{text-align:center;padding:60px 20px;color:var(--ink-sub)}
+.spinner{width:30px;height:30px;border:3px solid var(--brand-pale);border-top-color:var(--brand);border-radius:50%;
+  margin:0 auto 14px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- ===== ログイン ===== -->
+<div id="loginView" class="login hidden">
+  <h1>体験申込みフォーム 管理画面</h1>
+  <p>エース体操クラブ南丘校</p>
+  <input type="password" id="pw" placeholder="管理パスワード" autocomplete="current-password">
+  <button id="loginBtn">ログイン</button>
+  <p class="msg" id="loginMsg"></p>
+</div>
+
+<div id="boot" class="loading"><div class="spinner"></div>読み込んでいます…</div>
+
+<!-- ===== 本体 ===== -->
+<div id="app" class="hidden">
+  <header>
+    <div class="hbar">
+      <h1>体験申込みフォーム 管理画面 <span class="sub" id="ssName"></span></h1>
+      <button class="ghost" id="reloadBtn">再読込</button>
+      <button class="savebtn" id="saveBtn" disabled>保存</button>
+      <button class="ghost" id="logoutBtn">ログアウト</button>
+    </div>
+  </header>
+
+  <nav><div class="tabs">
+    <button class="tab on" data-t="basic">基本設定</button>
+    <button class="tab" data-t="classes">クラス・日程</button>
+    <button class="tab" data-t="line">LINE文面</button>
+    <button class="tab" data-t="info">案内・除外日</button>
+    <button class="tab" data-t="entries">申込一覧</button>
+    <button class="tab" data-t="share">フォーム配布</button>
+  </div></nav>
+
+  <main>
+    <!-- 基本設定 -->
+    <section id="v-basic">
+      <div class="panel">
+        <h2>受付期間</h2>
+        <p class="desc">受付開始前・終了後は、フォームを開いてもその旨が表示され、申込みできません。</p>
+        <div class="cols" id="grp-受付"></div>
+      </div>
+      <div class="panel">
+        <h2>体験期間</h2>
+        <p class="desc">カレンダーに表示する期間です。クラスごとに個別指定した場合はそちらが優先されます。</p>
+        <div class="cols" id="grp-期間"></div>
+      </div>
+      <div class="panel">
+        <h2>画面の文言</h2>
+        <div class="cols" id="grp-文言"></div>
+      </div>
+      <div class="panel">
+        <h2>その他</h2>
+        <div class="cols" id="grp-その他"></div>
+      </div>
+    </section>
+
+    <!-- クラス -->
+    <section id="v-classes" class="hidden">
+      <div class="panel">
+        <h2>クラス設定</h2>
+        <p class="desc">曜日を選ぶと、その曜日だけが申込みフォームのカレンダーで選択できるようになります。</p>
+        <div class="tblwrap"><table id="classTbl"></table></div>
+        <button class="addrow" id="addClass">＋ クラスを追加</button>
+        <p class="hint">対象学年を設定すると、そのクラスを選んだ保護者には該当学年だけが表示されます。
+複数指定はカンマ区切り（例：年中,年長）。空欄の場合は「設定」の学年一覧がそのまま出ます。</p>
+      </div>
+    </section>
+
+    <!-- LINE -->
+    <section id="v-line" class="hidden">
+      <div class="panel">
+        <h2>公式LINEへの送信</h2>
+        <p class="desc">申込み完了画面のボタンを押すと、公式アカウントのトークが本文入りで開きます。送信するのは保護者ご本人です。</p>
+        <div class="cols" id="grp-line"></div>
+        <div class="preview">
+          <div class="cap">プレビュー（サンプルの申込みを当てはめた場合）</div>
+          <div class="body" id="linePreview"></div>
+        </div>
+        <p style="font-size:12.5px;color:var(--ink-sub);margin:14px 0 0">差し込みタグ（クリックで本文に挿入）</p>
+        <div class="tags" id="tagList"></div>
+      </div>
+    </section>
+
+    <!-- 案内・除外日 -->
+    <section id="v-info" class="hidden">
+      <div class="panel">
+        <h2>フォーム上部の案内</h2>
+        <p class="desc">[受付][場所][対象][定員] のように、見出しと内容の組で表示されます。</p>
+        <div class="tblwrap"><table id="infoTbl"></table></div>
+        <button class="addrow" id="addInfo">＋ 行を追加</button>
+      </div>
+      <div class="panel">
+        <h2>除外日（休講日）</h2>
+        <p class="desc">ここに入れた日はカレンダーから消えます。対象クラスIDを空欄にすると全クラスが対象です。</p>
+        <div class="tblwrap"><table id="holTbl"></table></div>
+        <button class="addrow" id="addHol">＋ 日付を追加</button>
+      </div>
+    </section>
+
+    <!-- 申込一覧 -->
+    <section id="v-entries" class="hidden">
+      <div class="panel">
+        <div class="stat" id="entryStat"></div>
+        <div class="urlrow" style="margin-bottom:14px">
+          <input type="text" id="entrySearch" placeholder="お名前・電話番号・クラスで絞り込み" style="font-family:inherit">
+          <button class="btn sec" id="csvBtn">CSVで書き出す</button>
+          <a class="btn sec" id="ssLink" target="_blank" rel="noopener" style="text-decoration:none">スプレッドシートを開く</a>
+        </div>
+        <div class="tblwrap" style="max-height:62vh;overflow:auto"><table id="entryTbl"></table></div>
+      </div>
+    </section>
+
+    <!-- 配布 -->
+    <section id="v-share" class="hidden">
+      <div class="panel">
+        <h2>申込みフォームのURL</h2>
+        <p class="desc">このURLを公式LINEやチラシ、ホームページで配布してください。</p>
+        <div class="urlrow">
+          <input type="text" id="formUrl" placeholder="https://…／フォームを設置したURLを入力">
+          <button class="btn" id="copyUrl">コピー</button>
+          <a class="btn sec" id="openForm" target="_blank" rel="noopener" style="text-decoration:none">開く</a>
+        </div>
+        <p class="hint">入力したURLはこのブラウザに記憶されます。QRコードが必要な場合は、このURLをQR作成サービスに貼り付けてください。</p>
+      </div>
+      <div class="panel">
+        <h2>配布用の文面</h2>
+        <p class="desc">公式LINEの配信やチラシにそのまま使える文面です。内容は基本設定から自動で組み立てています。</p>
+        <textarea id="shareText" style="width:100%;min-height:190px;padding:14px;border:1px solid var(--line);border-radius:10px;font-size:14px;line-height:1.8"></textarea>
+        <p style="margin-top:12px"><button class="btn" id="copyShare">文面をコピー</button></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   GAS ウェブアプリの URL をここに設定してください（index.html と同じもの）
+   ============================================================ */
+const GAS_URL = "https://script.google.com/macros/s/XXXXXXXXXXXXXXXXXXXX/exec";
+
+const KEY_TOKEN = "ace_admin_token";
+const KEY_FORMURL = "ace_form_url";
+const $ = id => document.getElementById(id);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DOW = ["日","月","火","水","木","金","土"];
+
+const A = { token:null, data:null, dirty:false, tab:"basic" };
+
+/* 設定キーのグループ分けと入力欄の種類 */
+const GROUPS = {
+  "受付": ["受付開始日時","受付終了日時","受付前タイトル","受付前メッセージ","受付終了タイトル","受付終了メッセージ"],
+  "期間": ["体験期間開始","体験期間終了","申込締切日数","体験日の最大選択数","既定の定員"],
+  "文言": ["ページタイトル","バッジ","フォームタイトル","リード文","クラス選択の説明","体験日選択の説明","完了画面タイトル","完了画面メッセージ","フッター文"],
+  "その他":["教室名","会場","学年の選択肢","プライバシーポリシーURL"],
+  "line": ["公式LINEのID","公式LINEメッセージ","LINE送信ボタン文言","LINE送信の案内文"],
+};
+const MULTILINE = ["リード文","受付前メッセージ","受付終了メッセージ","完了画面メッセージ","フッター文","LINE送信の案内文","公式LINEメッセージ","LINE通知テンプレート"];
+
+/* ---------- 通信 ---------- */
+async function api(payload){
+  const res = await fetch(GAS_URL, {
+    method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload)
+  });
+  const text = await res.text();
+  let json;
+  try{ json = JSON.parse(text); }
+  catch(_){ throw new Error(`サーバーからJSON以外が返りました（HTTP ${res.status}）。デプロイの公開設定をご確認ください。`); }
+  if(!json.ok) throw new Error(json.error || "エラーが発生しました");
+  return json;
+}
+async function apiGet(){
+  const res = await fetch(`${GAS_URL}?action=admin&token=${encodeURIComponent(A.token)}&t=${Date.now()}`);
+  const text = await res.text();
+  let json;
+  try{ json = JSON.parse(text); }
+  catch(_){ throw new Error(`サーバーからJSON以外が返りました（HTTP ${res.status}）。`); }
+  if(!json.ok) throw new Error(json.error || "読み込みに失敗しました");
+  return json;
+}
+function toast(msg, isErr){
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = "show" + (isErr ? " err" : "");
+  setTimeout(()=>{ t.className = ""; }, 2600);
+}
+function markDirty(){
+  A.dirty = true;
+  $("saveBtn").disabled = false;
+  $("saveBtn").classList.add("dirty");
+  $("saveBtn").textContent = "保存（未保存の変更あり）";
+}
+function markClean(){
+  A.dirty = false;
+  $("saveBtn").disabled = true;
+  $("saveBtn").classList.remove("dirty");
+  $("saveBtn").textContent = "保存";
+}
+
+/* ---------- 起動 ---------- */
+boot();
+async function boot(){
+  A.token = localStorage.getItem(KEY_TOKEN);
+  if(!A.token) return showLogin();
+  try{
+    A.data = await apiGet();
+    $("boot").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    renderAll();
+  }catch(err){
+    localStorage.removeItem(KEY_TOKEN);
+    showLogin(String(err.message||err));
+  }
+}
+function showLogin(msg){
+  $("boot").classList.add("hidden");
+  $("app").classList.add("hidden");
+  $("loginView").classList.remove("hidden");
+  if(msg) $("loginMsg").textContent = msg;
+  $("pw").focus();
+}
+$("loginBtn").onclick = doLogin;
+$("pw").addEventListener("keydown", e => { if(e.key === "Enter") doLogin(); });
+async function doLogin(){
+  $("loginMsg").textContent = "";
+  const pw = $("pw").value;
+  if(!pw) return;
+  $("loginBtn").disabled = true;
+  try{
+    const r = await api({ action:"login", password:pw });
+    A.token = r.token;
+    localStorage.setItem(KEY_TOKEN, r.token);
+    location.reload();
+  }catch(err){
+    $("loginMsg").textContent = String(err.message||err);
+    $("loginBtn").disabled = false;
+  }
+}
+$("logoutBtn").onclick = () => {
+  if(A.dirty && !confirm("未保存の変更があります。破棄してログアウトしますか？")) return;
+  localStorage.removeItem(KEY_TOKEN);
+  location.reload();
+};
+$("reloadBtn").onclick = () => {
+  if(A.dirty && !confirm("未保存の変更があります。破棄して再読込しますか？")) return;
+  location.reload();
+};
+
+/* ---------- タブ ---------- */
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+  A.tab = b.dataset.t;
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === b));
+  ["basic","classes","line","info","entries","share"].forEach(t =>
+    $("v-"+t).classList.toggle("hidden", t !== A.tab));
+});
+
+/* ---------- 描画 ---------- */
+function settingsMap(){
+  const m = new Map();
+  A.data.sheets.settings.rows.forEach((r,i) => m.set(String(r[0]).trim(), { i, value:r[1], note:r[2] }));
+  return m;
+}
+function setSetting(key, value){
+  const rows = A.data.sheets.settings.rows;
+  const hit = rows.find(r => String(r[0]).trim() === key);
+  if(hit) hit[1] = value; else rows.push([key, value, ""]);
+  markDirty();
+}
+
+function renderAll(){
+  $("ssName").textContent = "";
+  markClean();
+  renderSettings();
+  renderClasses();
+  renderInfo();
+  renderHolidays();
+  renderEntries();
+  renderShare();
+  renderLinePreview();
+}
+
+function renderSettings(){
+  const m = settingsMap();
+  Object.entries(GROUPS).forEach(([g, keys]) => {
+    const box = $("grp-" + g);
+    if(!box) return;
+    box.innerHTML = "";
+    keys.forEach(key => {
+      const cur = m.get(key);
+      const val = cur ? (cur.value ?? "") : "";
+      const note = cur ? (cur.note ?? "") : "";
+      const wrap = document.createElement("div");
+      wrap.className = "field";
+      const multi = MULTILINE.includes(key);
+      wrap.innerHTML = `<label>${esc(key)}</label>${note ? `<p class="note">${esc(note)}</p>` : ""}` +
+        (multi ? `<textarea></textarea>` : `<input type="text">`);
+      const inp = wrap.querySelector(multi ? "textarea" : "input");
+      inp.value = String(val);
+      inp.addEventListener("input", () => {
+        setSetting(key, inp.value);
+        if(GROUPS.line.includes(key)) renderLinePreview();
+        if(["教室名","会場","体験期間開始","体験期間終了","受付開始日時"].includes(key)) renderShare();
+      });
+      box.appendChild(wrap);
+    });
+  });
+  renderTags();
+}
+
+/* --- クラス --- */
+const CLASS_COLS = ["クラスID","クラス名","対象","対象学年","曜日","開始時刻","終了時刻","定員","体験期間開始","体験期間終了","表示順","有効"];
+function renderClasses(){
+  const sheet = A.data.sheets.classes;
+  const head = sheet.header;
+  const idx = k => head.indexOf(k);
+  const tbl = $("classTbl");
+  tbl.innerHTML = `<thead><tr>${CLASS_COLS.map(c=>`<th>${esc(c)}</th>`).join("")}<th></th></tr></thead><tbody></tbody>`;
+  const tb = tbl.querySelector("tbody");
+
+  sheet.rows.forEach((row, ri) => {
+    const tr = document.createElement("tr");
+    CLASS_COLS.forEach(col => {
+      const ci = idx(col);
+      const td = document.createElement("td");
+      const v = ci >= 0 ? (row[ci] ?? "") : "";
+      if(col === "曜日"){
+        td.innerHTML = `<div class="dowbox">${DOW.map((d,i)=>
+          `<label><input type="checkbox" value="${d}"${String(v).includes(d)?" checked":""}>${d}</label>`).join("")}</div>`;
+        td.querySelectorAll("input").forEach(cb => cb.onchange = () => {
+          const sel = [...td.querySelectorAll("input")].filter(x=>x.checked).map(x=>x.value);
+          row[ci] = sel.join(",");
+          markDirty();
+        });
+      }else if(col === "有効"){
+        td.innerHTML = `<input type="checkbox" class="chk"${/^(TRUE|true|1|有効|○)$/.test(String(v))||v===true?" checked":""}>`;
+        td.querySelector("input").onchange = e => { row[ci] = e.target.checked; markDirty(); };
+      }else{
+        const type = col.includes("時刻") ? "time" : col.includes("期間") ? "date" : (col==="定員"||col==="表示順") ? "number" : "text";
+        td.className = (col==="対象学年"||col==="対象") ? "wide" : "";
+        td.innerHTML = `<input type="${type}">`;
+        const inp = td.querySelector("input");
+        inp.value = String(v);
+        inp.oninput = () => { row[ci] = inp.value; markDirty(); };
+      }
+      tr.appendChild(td);
+    });
+    const del = document.createElement("td");
+    del.innerHTML = `<button class="rowdel" title="削除">✕</button>`;
+    del.querySelector("button").onclick = () => {
+      if(!confirm(`「${row[idx("クラス名")]||"この行"}」を削除しますか？`)) return;
+      sheet.rows.splice(ri,1); markDirty(); renderClasses();
+    };
+    tr.appendChild(del);
+    tb.appendChild(tr);
+  });
+}
+$("addClass").onclick = () => {
+  const s = A.data.sheets.classes;
+  s.rows.push(s.header.map(h => h === "有効" ? true : h === "定員" ? 8 : h === "表示順" ? s.rows.length+1 : ""));
+  markDirty(); renderClasses();
+};
+
+/* --- 案内・除外日 --- */
+function genericTable(tblId, sheetKey, types){
+  const sheet = A.data.sheets[sheetKey];
+  const tbl = $(tblId);
+  tbl.innerHTML = `<thead><tr>${sheet.header.map(h=>`<th>${esc(h)}</th>`).join("")}<th></th></tr></thead><tbody></tbody>`;
+  const tb = tbl.querySelector("tbody");
+  sheet.rows.forEach((row, ri) => {
+    const tr = document.createElement("tr");
+    sheet.header.forEach((h, ci) => {
+      const td = document.createElement("td");
+      const t = (types && types[h]) || "text";
+      if(t === "bool"){
+        td.innerHTML = `<input type="checkbox" class="chk"${/^(TRUE|true|1|○)$/.test(String(row[ci]))||row[ci]===true?" checked":""}>`;
+        td.querySelector("input").onchange = e => { row[ci] = e.target.checked; markDirty(); };
+      }else if(t === "textarea"){
+        td.className = "wide";
+        td.innerHTML = `<input type="text">`;
+        const i = td.querySelector("input"); i.value = String(row[ci] ?? "");
+        i.oninput = () => { row[ci] = i.value; markDirty(); };
+      }else{
+        td.innerHTML = `<input type="${t}">`;
+        const i = td.querySelector("input"); i.value = String(row[ci] ?? "");
+        i.oninput = () => { row[ci] = i.value; markDirty(); };
+      }
+      tr.appendChild(td);
+    });
+    const del = document.createElement("td");
+    del.innerHTML = `<button class="rowdel">✕</button>`;
+    del.querySelector("button").onclick = () => { sheet.rows.splice(ri,1); markDirty(); genericTable(tblId, sheetKey, types); };
+    tr.appendChild(del);
+    tb.appendChild(tr);
+  });
+}
+const renderInfo = () => genericTable("infoTbl","info",{ "内容":"textarea", "表示":"bool" });
+const renderHolidays = () => genericTable("holTbl","holidays",{ "日付":"date", "理由":"textarea" });
+$("addInfo").onclick = () => { A.data.sheets.info.rows.push(["","",true]); markDirty(); renderInfo(); };
+$("addHol").onclick = () => { A.data.sheets.holidays.rows.push(["","",""]); markDirty(); renderHolidays(); };
+
+/* --- LINE文面 --- */
+function renderTags(){
+  const box = $("tagList");
+  if(!box || !A.data.placeholders) return;
+  box.innerHTML = A.data.placeholders.map(p => `<button data-p="${esc(p)}">{${esc(p)}}</button>`).join("");
+  box.querySelectorAll("button").forEach(b => b.onclick = () => {
+    const ta = findInput("公式LINEメッセージ");
+    if(!ta) return;
+    const tag = "{" + b.dataset.p + "}";
+    const s = ta.selectionStart ?? ta.value.length;
+    ta.value = ta.value.slice(0,s) + tag + ta.value.slice(ta.selectionEnd ?? s);
+    ta.focus();
+    ta.selectionStart = ta.selectionEnd = s + tag.length;
+    setSetting("公式LINEメッセージ", ta.value);
+    renderLinePreview();
+  });
+}
+function findInput(key){
+  const labels = [...document.querySelectorAll("#grp-line .field")];
+  const f = labels.find(el => el.querySelector("label")?.textContent === key);
+  return f ? f.querySelector("textarea,input") : null;
+}
+function renderLinePreview(){
+  const m = settingsMap();
+  const tpl = String(m.get("公式LINEメッセージ")?.value || "南丘校 体験申込み {お子さま}");
+  const sample = {
+    受付番号:"NJ20260901-001", お子さま:"体操 太郎", ふりがな:"タイソウ タロウ", 学年:"年少", 性別:"男",
+    クラス:"チャイルドB", 希望日:"9/2(水)、9/9(水)", 希望日1:"9/2(水)", 希望日2:"9/9(水)", 希望日3:"",
+    時間:"15:00〜15:50", 電話番号:"09012345678", メール:"taro@example.com",
+    アンケート:"体験後に入会を検討する", 就学先:"南丘幼稚園", 備考:"", 申込日:"9月1日",
+    会場:String(m.get("会場")?.value||""), 教室名:String(m.get("教室名")?.value||"エース体操クラブ南丘校"),
+  };
+  const out = tpl.replace(/\{([^{}]+)\}/g, (mm,k) => (k.trim() in sample ? sample[k.trim()] : mm));
+  $("linePreview").textContent = out;
+  const unknown = [...tpl.matchAll(/\{([^{}]+)\}/g)].map(x=>x[1].trim()).filter(k => !(k in sample));
+  if(unknown.length){
+    $("linePreview").textContent = out + `\n\n⚠ 未対応のタグ: ${unknown.map(u=>"{"+u+"}").join(" ")}`;
+  }
+}
+
+/* --- 申込一覧 --- */
+function renderEntries(){
+  const e = A.data.entries;
+  const iCls = e.header.indexOf("クラス名"), iSt = e.header.indexOf("状態");
+  const byClass = {};
+  e.rows.forEach(r => { const k = r[iCls]||"—"; byClass[k] = (byClass[k]||0)+1; });
+  $("entryStat").innerHTML =
+    `<div><b>${e.total}</b><span>申込み合計</span></div>` +
+    Object.entries(byClass).map(([k,v]) => `<div><b>${v}</b><span>${esc(k)}</span></div>`).join("");
+  $("ssLink").href = A.data.spreadsheetUrl || "#";
+  drawEntryRows("");
+  $("entrySearch").oninput = ev => drawEntryRows(ev.target.value.trim());
+}
+function drawEntryRows(q){
+  const e = A.data.entries;
+  const show = ["申込日時","受付番号","クラス名","学年","お子さま氏名","ふりがな","電話番号","メールアドレス","体験希望日1","体験希望日2","体験希望日3","事前アンケート","就学先","備考","状態"];
+  const cols = show.filter(c => e.header.includes(c));
+  const rows = e.rows.filter(r => !q || r.some(c => String(c).includes(q)));
+  const iSt = e.header.indexOf("状態");
+  $("entryTbl").innerHTML =
+    `<thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>` +
+    (rows.length ? rows.map(r => `<tr>${cols.map(c => {
+      const v = r[e.header.indexOf(c)] ?? "";
+      if(c === "状態") return `<td><span class="pill ${esc(v)}">${esc(v||"受付")}</span></td>`;
+      return `<td>${esc(v)}</td>`;
+    }).join("")}</tr>`).join("")
+    : `<tr><td colspan="${cols.length}" style="text-align:center;color:var(--ink-sub);padding:30px">該当する申込みはありません</td></tr>`) +
+    `</tbody>`;
+}
+$("csvBtn").onclick = () => {
+  const e = A.data.entries;
+  const csv = [e.header, ...e.rows].map(r => r.map(c => `"${String(c??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  const blob = new Blob(["\uFEFF"+csv], { type:"text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `体験申込み_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+};
+
+/* --- 配布 --- */
+function renderShare(){
+  const saved = localStorage.getItem(KEY_FORMURL) || "";
+  $("formUrl").value = saved;
+  $("openForm").href = saved || "#";
+  const m = settingsMap();
+  const g = k => String(m.get(k)?.value || "");
+  const info = A.data.sheets.info.rows.filter(r => String(r[0]).trim());
+  $("shareText").value = [
+    `【${g("教室名") || "エース体操クラブ南丘校"}】体験申込みのご案内`,
+    "",
+    ...info.map(r => `［${String(r[0])}］${String(r[1]).replace(/\n/g,"\n　　")}`),
+    "",
+    "▼ お申込みはこちら",
+    saved || "（フォームのURLを上の欄に入力してください）",
+    "",
+    "※お申込み後、公式LINEへのメッセージ送信をもって受付完了となります。",
+  ].join("\n");
+}
+$("formUrl").oninput = e => {
+  localStorage.setItem(KEY_FORMURL, e.target.value.trim());
+  $("openForm").href = e.target.value.trim() || "#";
+  renderShare();
+};
+$("copyUrl").onclick = () => copy($("formUrl").value, "URLをコピーしました");
+$("copyShare").onclick = () => copy($("shareText").value, "文面をコピーしました");
+async function copy(text, msg){
+  try{ await navigator.clipboard.writeText(text); toast(msg); }
+  catch(_){ toast("コピーできませんでした。手動で選択してください", true); }
+}
+
+/* ---------- 保存 ---------- */
+$("saveBtn").onclick = async () => {
+  $("saveBtn").disabled = true;
+  $("saveBtn").textContent = "保存中…";
+  try{
+    const payload = {};
+    ["settings","classes","info","holidays"].forEach(k => {
+      payload[k] = { rows: A.data.sheets[k].rows.map(r => r.map(c => c === true ? "TRUE" : c === false ? "FALSE" : c)) };
+    });
+    const r = await api({ action:"adminSave", token:A.token, data:payload });
+    A.data = r;
+    renderAll();
+    toast("保存しました");
+  }catch(err){
+    toast(String(err.message||err), true);
+    $("saveBtn").disabled = false;
+    $("saveBtn").textContent = "保存（未保存の変更あり）";
+  }
+};
+window.addEventListener("beforeunload", e => { if(A.dirty){ e.preventDefault(); e.returnValue = ""; } });
+</script>
+</body>
+</html>
