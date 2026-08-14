@@ -423,19 +423,18 @@ function initPreview(){
   parent.postMessage({ type:"ace-preview-ready" }, "*");
 }
 
-/* 管理画面のタブに応じて該当箇所へスクロールする */
+/* 管理画面のタブに応じて該当箇所へスクロールする。
+   scrollIntoView は親ウィンドウまで巻き込んでスクロールさせてしまうため、
+   iframe 内の window だけを動かす。 */
 function scrollToSection(key){
-  const map = {
-    basic:  "#formArea",
-    classes:"#c-class",
-    line:   null,
-    info:   "#infoBox",
-  };
+  const map = { basic:null, classes:"#c-class", info:"#infoBox" };
+  if(!(key in map)) return;
   const sel = map[key];
-  if(sel === undefined) return;
-  if(sel === null) return;
+  if(sel === null){ window.scrollTo({ top:0, behavior:"smooth" }); return; }
   const el = document.querySelector(sel);
-  if(el) el.scrollIntoView({ behavior:"smooth", block:"start" });
+  if(!el) return;
+  const top = el.getBoundingClientRect().top + window.scrollY - 8;
+  window.scrollTo({ top:Math.max(0, top), behavior:"smooth" });
 }
 
 /* ---------- 描画 ---------- */
