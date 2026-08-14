@@ -168,6 +168,11 @@ textarea{resize:vertical;min-height:92px}
   border-radius:12px;padding:16px 18px;font-size:14px}
 .recap div{display:flex;gap:10px;padding:4px 0}
 .recap span:first-child{color:var(--ink-sub);width:6.5em;flex:none;font-size:13px}
+.errdetail{margin:22px auto 0;max-width:520px;text-align:left;background:#fff5f5;border:1px solid #f3c2c2;
+  border-radius:10px;padding:12px 14px;font-size:12px;color:#9b1c1c;white-space:pre-wrap;
+  word-break:break-all;font-family:ui-monospace,monospace;line-height:1.6}
+/* 管理画面プレビュー時の余白調整 */
+body.is-preview .wrap{padding:12px 10px 40px}
 .hidden{display:none!important}
 </style>
 </head>
@@ -185,6 +190,7 @@ textarea{resize:vertical;min-height:92px}
     <h2>フォームを読み込めませんでした</h2>
     <p>通信状態を確認して、ページを再読み込みしてください。<br>解決しない場合は教室までお問い合わせください。</p>
     <p style="margin-top:16px"><button class="linkbtn" onclick="location.reload()">再読み込みする</button></p>
+    <div class="errdetail hidden" id="errDetail"></div>
   </div>
 
   <!-- ===== 受付期間外 ===== -->
@@ -348,7 +354,13 @@ textarea{resize:vertical;min-height:92px}
    エース体操クラブ南丘校 体験申込みフォーム
    バックエンド（GAS ウェブアプリ）の URL をここに設定してください
    ============================================================ */
-const GAS_URL = "https://script.google.com/macros/s/AKfycbwADWHx0K80C_VOLIO4BtMgK9vxPZIC0V4t5u0kD6Ss1mlMvqkd0WkAtVW0OHNnuIHF/exec";
+const GAS_URL = "https://script.google.com/macros/s/XXXXXXXXXXXXXXXXXXXX/exec";
+
+/* URLの末尾に ?debug=1 を付けると、エラーの詳細が画面に表示されます（設置時の切り分け用） */
+const DEBUG = new URLSearchParams(location.search).has("debug");
+
+/* 管理画面のライブプレビュー用。?preview=1 で開くと、親ウィンドウから設定を受け取って描画します */
+const PREVIEW = new URLSearchParams(location.search).has("preview");
 
 const S = { config:null, classId:null, dates:[], month:null, submitting:false };
 const $ = id => document.getElementById(id);
@@ -361,17 +373,69 @@ const esc = s => String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;"
 /* ---------- 起動 ---------- */
 init();
 async function init(){
+  if(PREVIEW) return initPreview();
   try{
+    if(/XXXXXXXX/.test(GAS_URL)) throw new Error("GAS_URL が設定されていません。index.html の先頭でウェブアプリのURLを設定してください。");
     const res = await fetch(`${GAS_URL}?action=config&t=${Date.now()}`);
-    const json = await res.json();
-    if(!json.ok) throw new Error(json.error || "config error");
+    const body = await res.text();
+    let json;
+    try{
+      json = JSON.parse(body);
+    }catch(_){
+      throw new Error(
+        `サーバーからJSON以外が返りました（HTTP ${res.status}）。\n` +
+        `デプロイの「アクセスできるユーザー」が『全員』になっているかご確認ください。\n\n` +
+        body.slice(0, 300)
+      );
+    }
+    if(!json.ok) throw new Error(json.error || "設定を読み込めませんでした");
     S.config = json;
     render();
   }catch(err){
     console.error(err);
     $("loading").classList.add("hidden");
     $("loadError").classList.remove("hidden");
+    if(DEBUG){
+      $("errDetail").textContent = String(err.message || err);
+      $("errDetail").classList.remove("hidden");
+    }
   }
+}
+
+/* ---------- プレビューモード ---------- */
+function initPreview(){
+  document.body.classList.add("is-preview");
+  window.addEventListener("message", ev => {
+    const d = ev.data;
+    if(!d || d.type !== "ace-preview-config") return;
+    try{
+      S.config = d.config;
+      S.classId = null; S.dates = []; S.month = null;
+      ["loading","loadError","closedState","doneState"].forEach(id => $(id).classList.add("hidden"));
+      $("formArea").classList.add("hidden");
+      $("gradeList").innerHTML = "";
+      render();
+      if(d.scrollTo) scrollToSection(d.scrollTo);
+    }catch(err){
+      console.error(err);
+    }
+  });
+  parent.postMessage({ type:"ace-preview-ready" }, "*");
+}
+
+/* 管理画面のタブに応じて該当箇所へスクロールする */
+function scrollToSection(key){
+  const map = {
+    basic:  "#formArea",
+    classes:"#c-class",
+    line:   null,
+    info:   "#infoBox",
+  };
+  const sel = map[key];
+  if(sel === undefined) return;
+  if(sel === null) return;
+  const el = document.querySelector(sel);
+  if(el) el.scrollIntoView({ behavior:"smooth", block:"start" });
 }
 
 /* ---------- 描画 ---------- */
@@ -583,6 +647,13 @@ function validate(){
 /* ---------- 送信 ---------- */
 $("form").addEventListener("submit", async e => {
   e.preventDefault();
+  if(PREVIEW){
+    const g = $("e-global");
+    g.textContent = "プレビューでは送信できません";
+    g.classList.add("show");
+    setTimeout(() => g.classList.remove("show"), 2200);
+    return;
+  }
   if(S.submitting) return;
   $("e-global").classList.remove("show");
   if(!validate()) return;
